@@ -67,7 +67,7 @@ export function Sidebar({ league, logoutEndpoint = '/api/auth/logout' }: Sidebar
         onClick={() => setDrawerOpen(true)}
         aria-label="Open menu"
         aria-expanded={drawerOpen}
-        className={`fixed left-3 top-3 z-40 flex h-10 w-10 items-center justify-center rounded-xl text-amber-950 shadow-md md:hidden ${glass ? 'border border-white/50 bg-white/40 backdrop-blur-md dark:border-amber-800 dark:bg-[#2a2308] dark:text-amber-100' : 'border border-amber-400 bg-[#FCD84A]'}`}
+        className={`fixed left-3 top-3 z-40 flex h-10 w-10 items-center justify-center rounded-xl shadow-md md:hidden ${glass ? 'border border-white/20 bg-black/60 text-white backdrop-blur-md dark:border-amber-800 dark:bg-[#2a2308] dark:text-amber-100' : 'border border-amber-400 bg-[#FCD84A] text-amber-950'}`}
       >
         <Menu size={20} aria-hidden="true" />
       </button>
@@ -80,7 +80,7 @@ export function Sidebar({ league, logoutEndpoint = '/api/auth/logout' }: Sidebar
             onClick={() => setDrawerOpen(false)}
             className="absolute inset-0 bg-black/40"
           />
-          <aside className={`relative flex h-full w-72 max-w-[85vw] flex-col p-4 shadow-2xl overflow-y-auto ${glass ? 'border-r border-white/50 bg-white/50 backdrop-blur-xl dark:border-amber-900/60 dark:bg-[#2a2308]' : 'bg-[#FCD84A] dark:bg-[#2a2308]'}`}>
+          <aside className={`relative flex h-full w-72 max-w-[85vw] flex-col p-4 shadow-2xl overflow-y-auto ${glass ? 'border-r border-white/60 bg-white/85 backdrop-blur-xl dark:border-amber-900/60 dark:bg-[#2a2308]' : 'bg-[#FCD84A] dark:bg-[#2a2308]'}`}>
             <div className="mb-2 flex justify-end">
               <button
                 type="button"

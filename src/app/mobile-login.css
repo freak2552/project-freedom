@@ -52,6 +52,11 @@
   animation-delay: 1s;
 }
 
+.ml-radar-light::before,
+.ml-radar-light::after {
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
 @keyframes ml-radar {
   from {
     transform: scale(1);

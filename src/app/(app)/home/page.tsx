@@ -7,6 +7,7 @@ import { currentMonthKey, formatDayLabel, monthLabel, todayKey } from '@/lib/dat
 import { dailyTargetFor } from '@/lib/targets';
 import { getMonthlySummary } from '@/lib/summary';
 import { StudySettings } from '@/models/StudySettings';
+import { QuoteCard } from '@/components/quote-card';
 
 export default function HomePage() {
   return (
@@ -43,6 +44,10 @@ async function HomeContent() {
         <h1 className="text-2xl font-extrabold text-emerald-950 dark:text-amber-50">Your month at a glance</h1>
         <p className="text-sm text-stone-700 dark:text-stone-300">{monthLabel(monthKey)}</p>
       </header>
+
+      <Suspense fallback={null}>
+        <QuoteCard />
+      </Suspense>
 
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Monthly summary">
         <Card icon={<Clock size={16} />} label="Studied this month" value={`${summary.studiedHours.toFixed(1)} h`} />

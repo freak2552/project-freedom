@@ -40,7 +40,7 @@ export function ManageHabitsModal({ habits, onAdd, onDelete, onClose }: ManageHa
         role="dialog"
         aria-label="Manage habits"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-3xl border border-white/20 bg-gray-900 p-6 text-white shadow-2xl dark:bg-amber-950"
+        className="w-full max-w-md rounded-3xl border border-white/20 bg-gray-900 p-4 text-white shadow-2xl sm:p-6 dark:bg-amber-950"
       >
         <div className="mb-6 flex items-center justify-between">
           <h3 className="text-lg font-extrabold">Manage Habits</h3>
@@ -54,7 +54,7 @@ export function ManageHabitsModal({ habits, onAdd, onDelete, onClose }: ManageHa
           </button>
         </div>
 
-        <form onSubmit={submit} className="mb-6 flex gap-2">
+        <form onSubmit={submit} className="mb-6 flex min-w-0 gap-2">
           <input
             type="text"
             value={name}
@@ -62,12 +62,12 @@ export function ManageHabitsModal({ habits, onAdd, onDelete, onClose }: ManageHa
             onChange={(e) => setName(e.target.value)}
             placeholder="Enter new habit name..."
             aria-label="New habit name"
-            className="flex-1 rounded-xl border border-white/10 bg-white/10 px-4 py-2.5 text-sm text-white placeholder-gray-400 focus:border-amber-400 focus:outline-none"
+            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/10 px-3 py-2.5 text-sm text-white placeholder-gray-400 focus:border-amber-400 focus:outline-none"
           />
           <button
             type="submit"
             disabled={busy || !name.trim()}
-            className="flex items-center gap-1 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-black transition hover:bg-amber-600 disabled:opacity-50"
+            className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-amber-500 px-3 py-2.5 text-sm font-bold text-black transition hover:bg-amber-600 disabled:opacity-50 sm:px-4"
           >
             <Plus className="h-4 w-4" /> Add
           </button>

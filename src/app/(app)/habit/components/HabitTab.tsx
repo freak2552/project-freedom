@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Eye, EyeOff, Settings } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Settings } from 'lucide-react';
 import { currentMonthKey, dayKeysOfMonth, monthLabel, shiftMonth } from '@/lib/dates';
+import { useIdleVisible } from '@/lib/use-idle-visible';
 import { ColorPicker, type PickerTarget } from './ColorPicker';
 import { HabitCard } from './HabitCard';
 import { ManageHabitsModal } from './ManageHabitsModal';
@@ -37,10 +38,14 @@ export default function HabitTab() {
   const [monthKey, setMonthKey] = useState(() => currentMonthKey());
   const [habits, setHabits] = useState<Habit[]>([]);
   const [logs, setLogs] = useState<LogMap>({});
-  const [showUI, setShowUI] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [picker, setPicker] = useState<PickerTarget | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  // Panels and the settings button disappear after 8 seconds with no interaction, showing the background.
+  // Any touch brings them back. They stay while settings or the colour picker is open.
+  const idleVisible = useIdleVisible(8000);
+  const panelsVisible = idleVisible || settingsOpen || picker !== null;
 
   // Mobile carousel state
   const [index, setIndex] = useState(0);
@@ -177,21 +182,15 @@ export default function HabitTab() {
         className="fixed inset-0 z-0 block h-full w-full object-cover dark:hidden md:hidden"
       />
 
-      {/* Top-right controls: always visible, so the eye can bring the background back */}
-      <div className="fixed right-3 top-3 z-30 flex items-center gap-2">
-        <IconButton label="Manage habits" onClick={() => setSettingsOpen(true)}>
-          <Settings className="h-5 w-5" />
-        </IconButton>
-        <IconButton
-          label={showUI ? 'Hide interface' : 'Show interface'}
-          active={!showUI}
-          onClick={() => setShowUI((v) => !v)}
-        >
-          {showUI ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
-        </IconButton>
-      </div>
+      {panelsVisible && (
+        <div className="fixed right-3 top-3 z-30 flex items-center gap-2">
+          <IconButton label="Manage habits" onClick={() => setSettingsOpen(true)}>
+            <Settings className="h-5 w-5" />
+          </IconButton>
+        </div>
+      )}
 
-      {showUI && (
+      {panelsVisible && (
         <div className="relative z-10 flex h-full min-h-0 w-full flex-col gap-4 bg-black/25 p-4 md:p-8 md:pt-20 dark:bg-black/35">
           {/* Month navigation */}
           <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/60 px-3 py-2.5 shadow-2xl backdrop-blur-md md:px-6 md:py-3">

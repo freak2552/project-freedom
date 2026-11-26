@@ -278,7 +278,8 @@ export default function LandingPage() {
           className="absolute bottom-8 left-1/2 z-10 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full border border-white/50 bg-black/40 shadow-lg backdrop-blur-sm transition hover:scale-105 hover:bg-black/60"
           aria-label={user ? "Enter Project Freedom" : "Log in to enter"}
         >
-          <ArrowRight size={24} aria-hidden="true" />
+          {user && <span aria-hidden="true" className="ml-radar ml-radar-light absolute inset-0 rounded-full" />}
+          <ArrowRight size={24} aria-hidden="true" className="relative" />
         </button>
       </main>
     </>

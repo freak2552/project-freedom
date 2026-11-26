@@ -1,5 +1,5 @@
-/* Subtle motion for the League card and the Study timer. All of it is switched off
-   for users who have asked for reduced motion. */
+/* League card and Study timer motion. Only transform and opacity animate, and all of it
+   stops for users who have asked for reduced motion. */
 
 @keyframes league-breathe {
   0%, 100% { transform: scale(1); }
@@ -19,6 +19,63 @@
 @keyframes timer-rise {
   from { opacity: 0; transform: translateY(18px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Card-wide layers: breathing centre glow and the light sweep. */
+@keyframes lg-aura {
+  0%, 100% { transform: scale(0.92); opacity: 0.65; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes lg-sheen {
+  0% { transform: translate3d(-180%, 0, 0) rotate(24deg); }
+  40%, 100% { transform: translate3d(260%, 0, 0) rotate(24deg); }
+}
+
+/* Particles. */
+@keyframes lg-rise {
+  0% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+  18% { opacity: 0.9; }
+  50% { transform: translate3d(10px, -150px, 0) scale(1); opacity: 0.75; }
+  85% { opacity: 0.85; }
+  100% { transform: translate3d(-8px, -240px, 0) scale(0.6); opacity: 0; }
+}
+
+@keyframes lg-embers {
+  0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; }
+  20% { opacity: 0.95; }
+  60% { transform: translate3d(-14px, -130px, 0) scale(0.9); opacity: 0.7; }
+  100% { transform: translate3d(8px, -230px, 0) scale(0.4); opacity: 0; }
+}
+
+@keyframes lg-drift {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  25% { opacity: 0.6; }
+  50% { transform: translate3d(12px, -80px, 0); opacity: 0.5; }
+  100% { transform: translate3d(-6px, -170px, 0); opacity: 0; }
+}
+
+@keyframes lg-fall {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translate3d(14px, 300px, 0); opacity: 0; }
+}
+
+@keyframes lg-blink {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes lg-streak {
+  0% { transform: translate3d(-40px, 0, 0); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translate3d(340px, 0, 0); opacity: 0; }
+}
+
+/* Turning rings behind the badge. */
+@keyframes lg-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .league-glow {
@@ -44,11 +101,93 @@
   animation: timer-rise 0.35s ease-out both;
 }
 
+.lg-aura {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 190px;
+  height: 190px;
+  margin: -95px 0 0 -95px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--lg-aura) 0%, transparent 70%);
+  animation: lg-aura 4.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.lg-sheen {
+  position: absolute;
+  top: -50%;
+  left: 0;
+  width: 75%;
+  height: 200%;
+  background: linear-gradient(to right, transparent 0%, var(--lg-sheen) 50%, transparent 100%);
+  animation: lg-sheen 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.lg-p {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+.lg-rise,
+.lg-embers,
+.lg-drift {
+  bottom: -8px;
+}
+
+.lg-fall {
+  top: -8px;
+}
+
+.lg-rise { animation-name: lg-rise; }
+.lg-embers { animation-name: lg-embers; }
+.lg-drift { animation-name: lg-drift; }
+.lg-fall { animation-name: lg-fall; }
+
+.lg-blink {
+  animation-name: lg-blink;
+  animation-timing-function: ease-in-out;
+}
+
+.lg-streak {
+  animation-name: lg-streak;
+  border-radius: 999px;
+}
+
+.lg-rays,
+.lg-orbit {
+  border-radius: 50%;
+  animation: lg-spin 24s linear infinite;
+  will-change: transform;
+}
+
+.lg-orbit {
+  border: 1.5px dashed var(--lg-orbit);
+  animation-duration: 14s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .league-glow,
   .league-sparkle,
   .league-shine::after,
-  .timer-enter {
+  .timer-enter,
+  .lg-aura,
+  .lg-sheen,
+  .lg-p,
+  .lg-rays,
+  .lg-orbit {
     animation: none !important;
+  }
+
+  /* Still frames would look wrong for these, so they are hidden instead. */
+  .lg-sheen,
+  .lg-p,
+  .lg-rays,
+  .lg-orbit {
+    display: none !important;
   }
 }

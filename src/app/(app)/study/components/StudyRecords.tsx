@@ -35,7 +35,7 @@ export function StudyRecords({ dateKey, records, loading, onUpdate, onDelete }: 
         </div>
       ) : (
         // max-h keeps the list scrollable on mobile; on desktop it fills the space left below the header.
-        <ul className="mt-6 flex min-h-0 w-full max-w-[380px] flex-1 flex-col gap-2 overflow-y-auto no-scrollbar pb-2 pr-1 max-h-[55vh] lg:max-h-none">
+        <ul className="mt-6 flex min-h-0 w-full max-w-[380px] flex-1 flex-col gap-2 overflow-y-auto no-scrollbar pb-2 pr-1 lg:max-h-none">
           {records.map((record) => (
             <RecordRow key={record.id} record={record} onUpdate={onUpdate} onDelete={onDelete} />
           ))}

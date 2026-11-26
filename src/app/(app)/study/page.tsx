@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ListChecks, X } from 'lucide-react';
 import { currentMonthKey, dayKeysOfMonth, shiftMonth, todayKey } from '@/lib/dates';
 import { DateStrip } from './components/DateStrip';
 import { FloatingActionDock } from './components/FloatingActionDock';
@@ -39,7 +38,7 @@ export default function StudyPage() {
 
   const sheetRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<HTMLDivElement>(null);
-  const fabRef = useRef<HTMLButtonElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
 
   const selectedSubject = subjects.find((s) => s.id === selectedSubjectId) ?? null;
 
@@ -81,7 +80,7 @@ export default function StudyPage() {
       if (
         sheetRef.current?.contains(target) ||
         timerRef.current?.contains(target) ||
-        fabRef.current?.contains(target)
+        dockRef.current?.contains(target)
       ) {
         return;
       }
@@ -231,7 +230,7 @@ export default function StudyPage() {
       {/* Middle: records in the centre, subjects and quick actions on the right */}
       <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 md:p-6 lg:flex-row lg:overflow-hidden">
         {/* Mobile: extra bottom space keeps the last record clear of the pinned timer and the button */}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col max-lg:pb-28">
+        <div className={`flex min-h-0 min-w-0 flex-1 flex-col ${selectedSubject ? 'max-lg:pb-52' : 'max-lg:pb-28'}`}>
           <StudyRecords
             dateKey={selectedDate}
             records={records}
@@ -244,7 +243,7 @@ export default function StudyPage() {
           {selectedSubject && (
             <div
               ref={timerRef}
-              className="flex shrink-0 justify-center max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:p-3 lg:mt-auto lg:pt-6"
+              className="flex shrink-0 justify-center max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[5.5rem] max-lg:z-30 max-lg:p-3 lg:mt-auto lg:pt-6"
             >
               <StudyTimer
                 subjectName={selectedSubject.name}
@@ -268,7 +267,7 @@ export default function StudyPage() {
           <div
             ref={sheetRef}
             id="subject-sheet"
-            className={`flex flex-col transition-transform duration-300 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:h-[60vh] max-lg:rounded-t-2xl max-lg:bg-[#FDE68A] max-lg:p-3 max-lg:shadow-2xl dark:max-lg:bg-[#2a2308] max-lg:[&>section]:h-auto max-lg:[&>section]:min-h-0 max-lg:[&>section]:flex-1 lg:w-full ${
+            className={`flex flex-col transition-transform duration-300 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[5.5rem] max-lg:z-40 max-lg:h-[60vh] max-lg:rounded-t-2xl max-lg:bg-[#FDE68A] max-lg:p-3 max-lg:shadow-2xl dark:max-lg:bg-[#2a2308] max-lg:[&>section]:h-auto max-lg:[&>section]:min-h-0 max-lg:[&>section]:flex-1 lg:w-full ${
               sheetOpen ? 'max-lg:translate-y-0' : 'max-lg:invisible max-lg:translate-y-full'
             }`}
           >
@@ -280,24 +279,13 @@ export default function StudyPage() {
             />
           </div>
 
-          {/* Mobile only: opens and closes the subject panel. Sits above the dock when closed  */}
-          <button
-            ref={fabRef}
-            type="button"
-            onClick={() => setSheetOpen((open) => !open)}
-            aria-expanded={sheetOpen}
-            aria-controls="subject-sheet"
-            aria-label={sheetOpen ? 'Close subjects' : 'Open subjects'}
-            title={sheetOpen ? 'Close subjects' : 'Open subjects'}
-            className={`flex h-12 w-12 items-center justify-center self-end rounded-full bg-[#047857] text-[#FFFBEB] shadow-lg transition hover:bg-[#065F46] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047857] lg:hidden ${
-              sheetOpen ? 'fixed bottom-[calc(60vh+0.5rem)] right-4 z-50' : ''
-            }`}
-          >
-            {sheetOpen ? <X size={20} aria-hidden="true" /> : <ListChecks size={20} aria-hidden="true" />}
-          </button>
-
-          <div>
-            <FloatingActionDock dateKey={selectedDate} />
+          {/* Mobile: pinned to the bottom with the timer above it. Desktop: normal place in this column. */}
+          <div ref={dockRef} className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:p-3">
+            <FloatingActionDock
+              dateKey={selectedDate}
+              sheetOpen={sheetOpen}
+              onToggleSheet={() => setSheetOpen((open) => !open)}
+            />
           </div>
         </div>
       </div>
