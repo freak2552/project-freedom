@@ -38,11 +38,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const journey = await Journey.findOne({ _id: id, userId }).lean();
     if (!journey) return NextResponse.json({ error: 'Journey not found' }, { status: 404 });
 
-    // Only Target journeys can be marked done.
-    if (journey.type !== 'target') {
-      return NextResponse.json({ error: 'Only Target journeys can be marked done.' }, { status: 400 });
-    }
-
     const note = journey.note ?? journey.description ?? '';
     const startDate = new Date(journey.startDate ?? journey.createdAt ?? new Date());
     const targetEndDate = journey.targetEndDate ? new Date(journey.targetEndDate) : null;

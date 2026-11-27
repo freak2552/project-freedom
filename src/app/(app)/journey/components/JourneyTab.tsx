@@ -1,9 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Filter, Plus, Search, X } from 'lucide-react';
+import { Eye, EyeOff, Filter, Plus, Search, X } from 'lucide-react';
 import { localDayKey, MONTH_NAMES } from '@/lib/journey-dates';
-import { useIdleVisible } from '@/lib/use-idle-visible';
 import { CreateJourneyForm } from './CreateJourneyForm';
 import { JourneyCard } from './JourneyCard';
 import {
@@ -35,6 +34,7 @@ export default function JourneyTab() {
   const [journeys, setJourneys] = useState<Journey[]>([]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [entryInputs, setEntryInputs] = useState<Record<string, string>>({});
+  const [showUI, setShowUI] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
 
   const [showCreate, setShowCreate] = useState(false);
@@ -43,11 +43,6 @@ export default function JourneyTab() {
   const [filterMonth, setFilterMonth] = useState<string>('all'); // '0'..'11' or 'all'
   const [filterYear, setFilterYear] = useState<string>('all');
   const [filterType, setFilterType] = useState<TypeFilter>('all');
-
-  // Panels and the top bar disappear after 8 seconds with no interaction, showing the background.
-  // Any touch brings them back. They stay while the create form or filters are open.
-  const idleVisible = useIdleVisible(8000);
-  const panelsVisible = idleVisible || showCreate || showFilters;
 
   const showError = useCallback((err: unknown) => {
     setNotice(err instanceof Error ? err.message : 'Something went wrong');
@@ -88,17 +83,6 @@ export default function JourneyTab() {
   }, [journeys, query, filterType, filterYear, filterMonth]);
 
   const activeFilterCount = [filterType !== 'all', filterYear !== 'all', filterMonth !== 'all'].filter(Boolean).length;
-
-  // Create and filter open one at a time: opening one closes the other.
-  function toggleCreate() {
-    setShowCreate((v) => !v);
-    setShowFilters(false);
-  }
-
-  function toggleFilters() {
-    setShowFilters((v) => !v);
-    setShowCreate(false);
-  }
 
   function clearFilters() {
     setFilterType('all');
@@ -186,15 +170,28 @@ export default function JourneyTab() {
         className="fixed inset-0 z-0 block h-full w-full object-cover dark:hidden md:hidden"
       />
 
-      {panelsVisible && (
-        <div className="relative z-10 h-full w-full overflow-y-auto bg-black/5 p-3 md:p-8 dark:bg-black/30">
-          <div className="mx-auto max-w-4xl space-y-3 md:space-y-6">
-            {/* Top bar: search, filter, create */}
-            <header className="flex items-center gap-2">
+      {/* Eye toggle: always visible, so the background can be seen */}
+      <div className="fixed right-3 top-3 z-30">
+        <button
+          type="button"
+          aria-label={showUI ? 'Hide interface' : 'Show interface'}
+          title={showUI ? 'Hide interface' : 'Show interface'}
+          onClick={() => setShowUI((v) => !v)}
+          className={`${ICON_BUTTON} ${showUI ? '' : 'bg-amber-300 text-slate-900'}`}
+        >
+          {showUI ? <Eye className="h-5 w-5" strokeWidth={2.5} /> : <EyeOff className="h-5 w-5" strokeWidth={2.5} />}
+        </button>
+      </div>
+
+      {showUI && (
+        <div className="relative z-10 h-full w-full overflow-y-auto bg-black/5 p-4 md:p-8 dark:bg-black/30">
+          <div className="mx-auto max-w-4xl space-y-6">
+            {/* Top bar: search, filter, create. Right padding keeps clear of the eye button. */}
+            <header className="flex items-center gap-2 pr-14">
               <label className="relative min-w-0 flex-1">
                 <span className="sr-only">Search journeys</span>
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500 md:left-4 md:h-4 md:w-4"
+                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
                   aria-hidden="true"
                 />
                 <input
@@ -202,7 +199,7 @@ export default function JourneyTab() {
                   value={query}
                   placeholder="Search journeys"
                   onChange={(e) => setQuery(e.target.value)}
-                  className={`${INPUT_CLASS} rounded-full py-1.5 pl-9 md:py-2.5 md:pl-11`}
+                  className={`${INPUT_CLASS} rounded-full py-2.5 pl-11`}
                 />
               </label>
 
@@ -211,10 +208,10 @@ export default function JourneyTab() {
                 aria-pressed={showFilters}
                 aria-label="Filter journeys"
                 title="Filter"
-                onClick={toggleFilters}
+                onClick={() => setShowFilters((v) => !v)}
                 className={`${ICON_BUTTON} ${showFilters || activeFilterCount > 0 ? 'bg-amber-300 text-slate-900' : ''}`}
               >
-                <Filter className="h-4 w-4 md:h-5 md:w-5" strokeWidth={2.5} />
+                <Filter className="h-5 w-5" strokeWidth={2.5} />
                 {activeFilterCount > 0 && (
                   <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-black text-white">
                     {activeFilterCount}
@@ -227,19 +224,15 @@ export default function JourneyTab() {
                 aria-expanded={showCreate}
                 aria-label={showCreate ? 'Close create form' : 'Create journey'}
                 title={showCreate ? 'Close' : 'Create journey'}
-                onClick={toggleCreate}
+                onClick={() => setShowCreate((v) => !v)}
                 className={`${ICON_BUTTON} bg-rose-500 text-white`}
               >
-                {showCreate ? (
-                  <X className="h-4 w-4 md:h-5 md:w-5" strokeWidth={2.5} />
-                ) : (
-                  <Plus className="h-4 w-4 md:h-5 md:w-5" strokeWidth={2.5} />
-                )}
+                {showCreate ? <X className="h-5 w-5" strokeWidth={2.5} /> : <Plus className="h-5 w-5" strokeWidth={2.5} />}
               </button>
             </header>
 
             {showFilters && (
-              <section className={`${GLASS_PANEL} space-y-3 p-3 md:space-y-4 md:p-5`}>
+              <section className={`${GLASS_PANEL} space-y-4 p-5`}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="flex flex-col gap-1 text-xs font-black uppercase tracking-wider text-sky-950 dark:text-sky-100">
                     Month
@@ -317,10 +310,10 @@ export default function JourneyTab() {
 
             {showCreate && <CreateJourneyForm onCreate={createJourney} onClose={() => setShowCreate(false)} />}
 
-            <div className="space-y-3 md:space-y-5">
+            <div className="space-y-5">
               {journeys.length === 0 && (
-                <div className={`${GLASS_PANEL} py-6 text-center md:py-12`}>
-                  <p className="text-base font-black uppercase tracking-widest text-sky-900/50 md:text-xl dark:text-slate-500">
+                <div className={`${GLASS_PANEL} py-12 text-center`}>
+                  <p className="text-xl font-black uppercase tracking-widest text-sky-900/50 dark:text-slate-500">
                     No Adventures Yet
                   </p>
                   <p className="mt-2 text-sm font-semibold text-sky-900/60 dark:text-slate-400">Tap + to start one.</p>
@@ -328,7 +321,7 @@ export default function JourneyTab() {
               )}
 
               {journeys.length > 0 && visible.length === 0 && (
-                <div className={`${GLASS_PANEL} py-6 text-center md:py-10`}>
+                <div className={`${GLASS_PANEL} py-10 text-center`}>
                   <p className="text-sm font-black uppercase tracking-wider text-sky-900/60 dark:text-slate-400">
                     No journeys match these filters
                   </p>
