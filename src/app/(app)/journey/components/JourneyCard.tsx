@@ -30,7 +30,9 @@ export function JourneyCard({
 }: JourneyCardProps) {
   const config = typeConfig(journey.type);
   const Icon = config.icon;
-  const done = !!journey.completedAt;
+  // Only Target journeys have a done button. Other types just show the user's own description.
+  const isTarget = journey.type === 'target';
+  const done = isTarget && !!journey.completedAt;
   const start = new Date(journey.startDate);
   const end = journey.targetEndDate ? new Date(journey.targetEndDate) : null;
   const entries = [...journey.entries].sort((a, b) => b.date.localeCompare(a.date));
@@ -78,21 +80,23 @@ export function JourneyCard({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleDone();
-            }}
-            aria-pressed={done}
-            aria-label={done ? `Mark ${journey.name} as not done` : `Mark ${journey.name} as done`}
-            title={done ? 'Mark as not done' : 'Mark as done'}
-            className={`flex h-10 w-10 items-center justify-center rounded-full border border-white/80 shadow-md transition hover:scale-105 active:scale-95 ${
-              done ? 'bg-emerald-500 text-white' : 'bg-white/80 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
-            }`}
-          >
-            <Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
-          </button>
+          {isTarget && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleDone();
+              }}
+              aria-pressed={done}
+              aria-label={done ? `Mark ${journey.name} as not done` : `Mark ${journey.name} as done`}
+              title={done ? 'Mark as not done' : 'Mark as done'}
+              className={`flex h-10 w-10 items-center justify-center rounded-full border border-white/80 shadow-md transition hover:scale-105 active:scale-95 ${
+                done ? 'bg-emerald-500 text-white' : 'bg-white/80 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
+              }`}
+            >
+              <Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             onClick={(e) => {
@@ -113,9 +117,13 @@ export function JourneyCard({
 
       {expanded && (
         <div className="space-y-5 border-t border-white/60 bg-white/50 p-5 dark:border-white/10 dark:bg-slate-950/40">
-          <p className="whitespace-pre-line rounded-2xl bg-white/75 p-4 text-sm font-semibold leading-relaxed text-slate-800 dark:bg-slate-800 dark:text-slate-100">
-            {journey.description}
-          </p>
+          {(isTarget || journey.note) && (
+            <div className="space-y-3 rounded-2xl bg-white/75 p-4 text-sm font-semibold leading-relaxed text-slate-800 dark:bg-slate-800 dark:text-slate-100">
+              {/* Target: the generated English line about dates, then the user's own words */}
+              {isTarget && <p>{journey.description}</p>}
+              {journey.note && <p className="whitespace-pre-line">{journey.note}</p>}
+            </div>
+          )}
 
           <div className="flex gap-3">
             <input

@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
+import { AppThemeColor } from '@/components/app-theme-color';
 import { Sidebar } from '@/components/sidebar';
 import { getCurrentUserId } from '@/lib/auth-bridge';
 import { getMonthlySummary } from '@/lib/summary';
@@ -26,6 +27,7 @@ async function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <AppThemeColor />
       <Sidebar
         league={{
           name: summary.league.name,

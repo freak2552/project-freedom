@@ -190,8 +190,11 @@ export default function HabitTab() {
         </div>
       )}
 
+      {/* Full-page dim layer, so the mobile top bar (hamburger row) is covered too */}
+      {panelsVisible && <div aria-hidden="true" className="fixed inset-0 z-[5] bg-black/25 dark:bg-black/35" />}
+
       {panelsVisible && (
-        <div className="relative z-10 flex h-full min-h-0 w-full flex-col gap-4 bg-black/25 p-4 md:p-8 md:pt-20 dark:bg-black/35">
+        <div className="relative z-10 flex h-full min-h-0 w-full flex-col gap-4 p-4 md:p-8 md:pt-20">
           {/* Month navigation */}
           <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/60 px-3 py-2.5 shadow-2xl backdrop-blur-md md:px-6 md:py-3">
             <IconButton label="Previous month" onClick={() => setMonthKey(shiftMonth(monthKey, -1))}>

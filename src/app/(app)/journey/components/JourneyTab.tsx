@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Eye, EyeOff, Filter, Plus, Search, X } from 'lucide-react';
+import { Filter, Plus, Search, X } from 'lucide-react';
 import { localDayKey, MONTH_NAMES } from '@/lib/journey-dates';
+import { useIdleVisible } from '@/lib/use-idle-visible';
 import { CreateJourneyForm } from './CreateJourneyForm';
 import { JourneyCard } from './JourneyCard';
 import {
@@ -34,11 +35,14 @@ export default function JourneyTab() {
   const [journeys, setJourneys] = useState<Journey[]>([]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [entryInputs, setEntryInputs] = useState<Record<string, string>>({});
-  const [showUI, setShowUI] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
 
   const [showCreate, setShowCreate] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  // The interface fades away after 8 seconds with no interaction, like the Habit tab.
+  // It stays up while the create or filter panel is open.
+  const idleVisible = useIdleVisible(8000);
+  const showUI = idleVisible || showCreate || showFilters;
   const [query, setQuery] = useState('');
   const [filterMonth, setFilterMonth] = useState<string>('all'); // '0'..'11' or 'all'
   const [filterYear, setFilterYear] = useState<string>('all');
@@ -94,7 +98,7 @@ export default function JourneyTab() {
     try {
       const d = await api<{ journey: Journey }>('/api/journeys', { method: 'POST', body: JSON.stringify(input) });
       setJourneys((prev) => [d.journey, ...prev]);
-      setExpanded((prev) => ({ ...prev, [d.journey.id]: true }));
+      setExpanded({ [d.journey.id]: true }); // only the new journey stays open
       return true;
     } catch (err) {
       showError(err);
@@ -170,24 +174,14 @@ export default function JourneyTab() {
         className="fixed inset-0 z-0 block h-full w-full object-cover dark:hidden md:hidden"
       />
 
-      {/* Eye toggle: always visible, so the background can be seen */}
-      <div className="fixed right-3 top-3 z-30">
-        <button
-          type="button"
-          aria-label={showUI ? 'Hide interface' : 'Show interface'}
-          title={showUI ? 'Hide interface' : 'Show interface'}
-          onClick={() => setShowUI((v) => !v)}
-          className={`${ICON_BUTTON} ${showUI ? '' : 'bg-amber-300 text-slate-900'}`}
-        >
-          {showUI ? <Eye className="h-5 w-5" strokeWidth={2.5} /> : <EyeOff className="h-5 w-5" strokeWidth={2.5} />}
-        </button>
-      </div>
+      {/* Full-page dim layer, so the whole screen (including the mobile top bar) is covered while the interface shows */}
+      {showUI && <div aria-hidden="true" className="fixed inset-0 z-[5] bg-black/5 dark:bg-black/30" />}
 
       {showUI && (
-        <div className="relative z-10 h-full w-full overflow-y-auto bg-black/5 p-4 md:p-8 dark:bg-black/30">
+        <div className="relative z-10 h-full w-full overflow-y-auto p-4 md:p-8">
           <div className="mx-auto max-w-4xl space-y-6">
-            {/* Top bar: search, filter, create. Right padding keeps clear of the eye button. */}
-            <header className="flex items-center gap-2 pr-14">
+            {/* Top bar: search, filter, create. */}
+            <header className="flex items-center gap-3">
               <label className="relative min-w-0 flex-1">
                 <span className="sr-only">Search journeys</span>
                 <Search
@@ -334,7 +328,7 @@ export default function JourneyTab() {
                   journey={journey}
                   expanded={!!expanded[journey.id]}
                   entryInput={entryInputs[journey.id] ?? ''}
-                  onToggle={() => setExpanded((prev) => ({ ...prev, [journey.id]: !prev[journey.id] }))}
+                  onToggle={() => setExpanded((prev) => (prev[journey.id] ? {} : { [journey.id]: true }))}
                   onToggleDone={() => toggleDone(journey)}
                   onDelete={() => deleteJourney(journey.id)}
                   onInputChange={(value) => setEntryInputs((prev) => ({ ...prev, [journey.id]: value }))}
